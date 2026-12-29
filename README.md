@@ -25,6 +25,7 @@ Na página [**Releases**](../../releases/latest):
 - Procurar e escolher a impressora por **Bluetooth LE**. A X5 aparece primeiro na lista.
 - **Densidade** (1–7) e **avanço do papel** no fim, para cortar na serrilha.
 - **Imprimir teste**.
+- Botão **Apoiar no Ko-fi**.
 
 ## Impressora compatível
 
