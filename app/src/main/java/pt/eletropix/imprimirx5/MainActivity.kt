@@ -85,21 +85,6 @@ class MainActivity : Activity() {
         txtEstado = texto("", 14f)
         raiz.addView(txtEstado)
 
-        raiz.addView(texto("Apoiar", 18f, true).apply { setPadding(0, dp(18), 0, dp(4)) })
-        raiz.addView(texto("A aplicação é gratuita. Se lhe é útil e quiser apoiar o desenvolvimento:", 14f))
-        raiz.addView(Button(this).apply {
-            text = "☕  Apoiar no Ko-fi"
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            typeface = Typeface.DEFAULT_BOLD
-            background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(Color.rgb(0xFF, 0x5E, 0x5B)); cornerRadius = dp(8).toFloat()
-            }
-            setOnClickListener {
-                try { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://ko-fi.com/eletropix"))) } catch (_: Exception) {}
-            }
-        }, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(4) })
-
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(ScrollView(this@MainActivity).apply { addView(raiz) }, LinearLayout.LayoutParams(-1, 0, 1f))
