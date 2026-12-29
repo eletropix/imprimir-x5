@@ -21,6 +21,16 @@ class Prefs(ctx: Context) {
     var avancoMm: Int
         get() = sp.getInt("avanco", 15)
         set(v) = sp.edit().putInt("avanco", v).apply()
+    var copias: Int
+        get() = sp.getInt("copias", 1)
+        set(v) = sp.edit().putInt("copias", v).apply()
+    /** −3 (mais claro) … +3 (mais escuro): limiar de preto e branco. */
+    var escuro: Int
+        get() = sp.getInt("escuro", 0)
+        set(v) = sp.edit().putInt("escuro", v).apply()
+    var imprimirLogo: Boolean
+        get() = sp.getBoolean("imprimirLogo", true)
+        set(v) = sp.edit().putBoolean("imprimirLogo", v).apply()
 }
 
 object Permissoes {

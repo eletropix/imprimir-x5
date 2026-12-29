@@ -186,17 +186,35 @@ class LigacaoX5(context: Context) {
         return resultado
     }
 
-    fun imprimir(endereco: String, pontos: BooleanArray, altura: Int, densidade: Int, avancoMm: Int, progresso: ((Float) -> Unit)? = null) {
+    /** Liga e pergunta o estado (papel, tampa, temperatura, bateria). */
+    fun verificar(endereco: String): Estado? {
         ligar(endereco)
+        return estado()
+    }
+
+    private fun confirmarPronta() {
         estado()?.let { e ->
             if (e.semPapel) throw Exception("A impressora está sem papel.")
             if (e.tampaAberta) throw Exception("A tampa da impressora está aberta.")
             if (e.quente) throw Exception("A impressora está demasiado quente. Espere um pouco.")
             if (e.bateriaFraca) throw Exception("Bateria da impressora fraca. Ponha-a a carregar.")
         }
-        pausado = false
-        escrever(X5.comandos(pontos, altura, densidade, avancoMm), progresso)
-        Thread.sleep(300) // deixa chegar os últimos pacotes antes de desligar
+    }
+
+    /** progresso: (cópia atual, 1-based; fração total 0..1) */
+    fun imprimir(
+        endereco: String, pontos: BooleanArray, altura: Int, densidade: Int, avancoMm: Int,
+        copias: Int = 1, progresso: ((Int, Float) -> Unit)? = null,
+    ) {
+        ligar(endereco)
+        val dados = X5.comandos(pontos, altura, densidade, avancoMm)
+        val n = copias.coerceIn(1, 20)
+        for (k in 0 until n) {
+            confirmarPronta()
+            pausado = false
+            escrever(dados) { f -> progresso?.invoke(k + 1, (k + f) / n) }
+            Thread.sleep(300) // deixa chegar os últimos pacotes antes de continuar/desligar
+        }
     }
 
     private fun notificacao(d: ByteArray) {

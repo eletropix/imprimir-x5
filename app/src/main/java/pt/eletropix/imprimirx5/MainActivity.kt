@@ -15,6 +15,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
+import android.widget.Switch
 import android.widget.TextView
 
 /** Ecrã principal: escolher a impressora, densidade, avanço do papel e talão de teste. */
@@ -26,6 +27,7 @@ class MainActivity : Activity() {
     private lateinit var lista: LinearLayout
     private lateinit var btnProcurar: Button
     private lateinit var btnTeste: Button
+    private lateinit var btnVerificar: Button
     private val handler = Handler(Looper.getMainLooper())
     private var aProcurar = false
     private val vistos = mutableSetOf<String>()
@@ -80,8 +82,51 @@ class MainActivity : Activity() {
                 override fun onStopTrackingTouch(s: SeekBar) {}
             })
         })
+        val txtCop = texto("")
+        raiz.addView(txtCop)
+        raiz.addView(SeekBar(this).apply {
+            max = 9; progress = prefs.copias - 1
+            txtCop.text = "Cópias: ${prefs.copias}"
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar, v: Int, u: Boolean) {
+                    prefs.copias = v + 1
+                    txtCop.text = "Cópias: ${v + 1}"
+                }
+                override fun onStartTrackingTouch(s: SeekBar) {}
+                override fun onStopTrackingTouch(s: SeekBar) {}
+            })
+        })
+        val txtEsc = texto("")
+        raiz.addView(txtEsc)
+        fun descEscuro(e: Int) = "Claro / escuro: ${if (e > 0) "+" else ""}$e " +
+            (if (e < 0) "(mais claro)" else if (e > 0) "(mais escuro: apanha cinzentos e texto fino)" else "(normal)")
+        raiz.addView(SeekBar(this).apply {
+            max = 6; progress = prefs.escuro + 3
+            txtEsc.text = descEscuro(prefs.escuro)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar, v: Int, u: Boolean) {
+                    prefs.escuro = v - 3
+                    txtEsc.text = descEscuro(v - 3)
+                }
+                override fun onStartTrackingTouch(s: SeekBar) {}
+                override fun onStopTrackingTouch(s: SeekBar) {}
+            })
+        })
+        raiz.addView(Switch(this).apply {
+            text = "Imprimir logo ao partilhar"
+            textSize = 15f; setTextColor(Color.rgb(20, 32, 43))
+            isChecked = prefs.imprimirLogo
+            setPadding(0, dp(10), 0, dp(2))
+            setOnCheckedChangeListener { _, v -> prefs.imprimirLogo = v }
+        })
+        raiz.addView(texto("Desligado: ao partilhar abre primeiro a pré-visualização com as opções, e só imprime quando tocar em «Imprimir».", 13f).apply {
+            setTextColor(Color.rgb(0x59, 0x62, 0x6b))
+        })
+
         btnTeste = Button(this).apply { text = "Imprimir teste"; setOnClickListener { teste() } }
         raiz.addView(btnTeste)
+        btnVerificar = Button(this).apply { text = "Verificar impressora (papel, bateria…)"; isAllCaps = false; setOnClickListener { verificar() } }
+        raiz.addView(btnVerificar)
         txtEstado = texto("", 14f)
         raiz.addView(txtEstado)
 
@@ -164,7 +209,7 @@ class MainActivity : Activity() {
             val lig = Impressora.nova(this)
             try {
                 val t = Talao.teste(prefs.densidade)
-                lig.imprimir(end, t.pontos, t.altura, prefs.densidade, prefs.avancoMm) { f -> estado("A imprimir… ${(f * 100).toInt()}%") }
+                lig.imprimir(end, t.pontos, t.altura, prefs.densidade, prefs.avancoMm) { _, f -> estado("A imprimir… ${(f * 100).toInt()}%") }
                 estado("Teste enviado. ✔")
             } catch (e: Exception) {
                 estado(e.message ?: "Erro ao imprimir.")
@@ -176,8 +221,38 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    // ---------- Verificar ----------
+    private fun verificar() {
+        val end = prefs.endereco ?: run { estado("Escolha primeiro a impressora."); return }
+        if (!Permissoes.garantir(this, 3)) return
+        if (Impressora.ocupada) return
+        Impressora.ocupada = true
+        btnVerificar.isEnabled = false
+        estado("A ligar à impressora…")
+        Thread {
+            val lig = Impressora.nova(this)
+            try {
+                val e = lig.verificar(end)
+                if (e == null) estado("Ligada, mas a impressora não respondeu ao pedido de estado.")
+                else estado(
+                    "${prefs.nome ?: "Impressora"}: ligada ✔\n" +
+                        "Papel: ${if (e.semPapel) "FALTA ✘" else "OK"}\n" +
+                        "Tampa: ${if (e.tampaAberta) "ABERTA ✘" else "fechada"}\n" +
+                        "Temperatura: ${if (e.quente) "QUENTE ✘ (espere um pouco)" else "OK"}\n" +
+                        "Bateria: ${if (e.bateriaFraca) "FRACA ✘ (ponha a carregar)" else "OK"}"
+                )
+            } catch (e: Exception) {
+                estado(e.message ?: "Erro ao ligar.")
+            } finally {
+                lig.fechar()
+                Impressora.ocupada = false
+                runOnUiThread { btnVerificar.isEnabled = true }
+            }
+        }.start()
+    }
+
     override fun onRequestPermissionsResult(pedido: Int, permissoes: Array<out String>, resultados: IntArray) {
         if (!Permissoes.tem(this)) { estado("Sem a permissão de Bluetooth a app não consegue imprimir."); return }
-        if (pedido == 1) procurar() else if (pedido == 2) teste()
+        when (pedido) { 1 -> procurar(); 2 -> teste(); 3 -> verificar() }
     }
 }

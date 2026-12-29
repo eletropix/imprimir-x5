@@ -16,15 +16,18 @@ Na página [**Releases**](../../releases/latest):
 ## O que faz
 
 **Imprimir o que for partilhado**
-- Aceita **PDF** e **imagens** partilhados de qualquer aplicação (faturas e talões, bilhetes, comprovativos, fotos…). Também aparece em "Abrir com" para PDFs.
+- Aceita **PDF**, **imagens** (uma ou várias) e **texto** partilhados de qualquer aplicação (faturas e talões, bilhetes, comprovativos, fotos, notas, moradas…). Também aparece em "Abrir com" para PDFs.
 - Corta as margens brancas, ajusta à largura do papel (384 pontos) e converte para preto e branco nítido, para que o texto e os códigos QR fiquem legíveis.
-- Mostra a **pré-visualização** e imprime logo. Documentos com várias páginas saem seguidos.
+- Mostra a **pré-visualização** e imprime logo (ou espera que toque em «Imprimir», se preferir).
+- **Opções na pré-visualização**: número de **cópias**, **claro/escuro**, **rodar 90°** (imprimir ao comprido) e **páginas** a imprimir. A pré-visualização atualiza-se ao mudar.
 - Antes de imprimir verifica se há papel, se a tampa está fechada, se a cabeça está quente e se a bateria está fraca.
 
 **Definições**
 - Procurar e escolher a impressora por **Bluetooth LE**. A X5 aparece primeiro na lista.
 - **Densidade** (1–7) e **avanço do papel** no fim, para cortar na serrilha.
-- **Imprimir teste**.
+- Predefinições de **cópias** e **claro/escuro**.
+- **Imprimir logo ao partilhar** (ligado/desligado).
+- **Imprimir teste** e **Verificar impressora** (papel, tampa, temperatura, bateria).
 
 ## Impressora compatível
 
@@ -77,9 +80,10 @@ https://ko-fi.com/eletropix
 
 **Imprimir X5** is a free, open-source **Android** app for the **X5** portable thermal printer (58 mm paper). No accounts, no sign-in: in any app, tap **Share → "Imprimir na X5"** and it prints.
 
-- **Prints anything shared:** PDFs and images from any app (invoices, receipts, tickets, photos…). Trims white margins, scales to the 384-dot printhead and converts to crisp black and white so text and QR codes stay readable. Multi-page documents print one after another.
+- **Prints anything shared:** PDFs, images (one or several) and text from any app (invoices, receipts, tickets, photos, notes…). Trims white margins, scales to the 384-dot printhead and converts to crisp black and white so text and QR codes stay readable. Multi-page documents print one after another.
 - **Checks the printer** before printing: paper, cover, overheating, low battery.
-- **Settings:** pick the printer over Bluetooth LE, density (1–7), paper feed at the end, test print.
+- **Options on the preview:** copies, lighter/darker, rotate 90°, pages to print. Prints right away, or waits for "Imprimir" if you turn off "Imprimir logo ao partilhar".
+- **Settings:** pick the printer over Bluetooth LE, density (1–7), paper feed, default copies and lighter/darker, test print, printer check (paper, cover, temperature, battery).
 
 **Download:** see [Releases](../../releases/latest): `ImprimirX5.apk` (Android 8+).
 
